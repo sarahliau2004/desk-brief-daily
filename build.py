@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo
 CONTACT = "sarahliau2004@gmail.com"  # EDIT: the SEC asks bots to identify themselves with a real contact
 UA = f"DeskBriefDaily/1.0 ({CONTACT})"
 PER_SECTION = 8
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-sonnet-5-5"  # only used if you add an ANTHROPIC_API_KEY secret
+GH_MODELS = ["openai/gpt-4.1", "openai/gpt-4o-mini"]  # free GitHub Models, tried in order
 CENTRAL = ZoneInfo("America/Chicago")
 
 
