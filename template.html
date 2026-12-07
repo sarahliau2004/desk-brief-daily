@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Desk Brief</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1c1f26;--mut:#6a6f7a;--line:#e3e0d8;--acc:#0b6e4f;--acc2:#e8f3ee;--bad:#b3261e;--bad2:#fbeae8}
+@media (prefers-color-scheme:dark){:root{--bg:#13161b;--card:#1c2027;--ink:#eceae4;--mut:#9aa0ab;--line:#2c313a;--acc:#4fd1a1;--acc2:#16322a;--bad:#ff8a80;--bad2:#3a1d1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+.w{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}h2{font-size:18px;margin:22px 0 4px}
+.sub,.note{color:var(--mut);font:14px system-ui,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pill{font:600 13px system-ui,sans-serif;background:var(--acc2);color:var(--acc);padding:5px 10px;border-radius:99px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.tag{font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--acc)}
+.card h3{margin:2px 0 6px;font-size:18px}
+.why{font:14px system-ui,sans-serif;color:var(--mut);border-left:3px solid var(--acc);padding-left:10px;margin-top:8px}
+button,select,input{font:600 14px system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;cursor:pointer}
+button.p{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+input[type=text]{width:100%;font-weight:400;cursor:text;margin-top:6px}
+.tabs{display:flex;gap:6px;margin:16px 0 4px;flex-wrap:wrap}.tabs button.on{background:var(--ink);color:var(--bg)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--acc)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.g .card{margin:0;font:14px system-ui,sans-serif}.g b{display:block;font-size:14px}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;font-weight:500}
+.opt.ok{background:var(--acc2);border-color:var(--acc)}.opt.no{background:var(--bad2);border-color:var(--bad)}
+.days{display:flex;gap:6px;margin-top:8px}.days span{flex:1;text-align:center;font:12px system-ui,sans-serif;padding:6px 0;border-radius:8px;border:1px solid var(--line);color:var(--mut)}.days .on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+a{color:var(--acc)}.item a.t{color:var(--ink);text-decoration:none}.item.r{opacity:.55}
+.item button{margin-top:8px;padding:5px 10px;font-size:12px}
+.badge{display:inline-block;margin:3px 4px 3px 0;font:13px system-ui,sans-serif;padding:4px 9px;border-radius:99px;border:1px solid var(--line)}.badge.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+</style></head><body><div class="w">
+<div class="top"><div><h1>The Desk Brief</h1><div class="sub" id="date"></div></div><div><span class="pill" id="lvl"></span> <span class="pill" id="stk"></span></div></div>
+<div class="tabs" id="tabs"></div>
+<div id="v"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const DATA=JSON.parse(document.getElementById("data").textContent);
+const TR={reg:"Regulation",ops:"Trade lifecycle",auto:"Automation & data",acct:"Accounting standards",mkt:"Markets",car:"Career"};
+const CARDS=[
+["reg","Net capital in one sentence","SEC Rule 15c3-1 requires a broker-dealer to hold enough liquid capital to meet its obligations to customers and creditors. You start from net worth, remove assets that can’t quickly be turned into cash (non-allowable assets), then deduct haircuts on securities positions.","This is the calculation you owned every day at Citadel Securities. Knowing the why makes you the person who spots when a number looks wrong."],
+["reg","Two ways to compute the requirement","Broker-dealers use either the basic method, which ties the minimum to aggregate indebtedness, or the alternative method, which ties it to customer debit items (the greater of $250,000 or 2% of aggregate debit items). Which one a firm elects shapes how it thinks about capital.","When a teammate says an entity is on a different method, you will know why its excess capital moves differently."],
+["reg","Haircuts are a cushion, not a loss","A haircut deducts a percentage from a position’s market value to cover the price drop that could occur before it could be sold. Most equity positions carry a standard 15% haircut, with extra charges for concentration.","Large inventory directly eats capital. That is one reason capital usage and trading limits are linked."],
+["reg","Early warning: Rule 17a-11","Firms must notify regulators when net capital falls to specified thresholds, before they actually breach the minimum. It exists so problems surface while there is still room to act.","Your daily number is the input that feeds this kind of trigger. Accuracy and timing matter more than they look."],
+["reg","Customer protection: Rule 15c3-3","The customer protection rule requires firms to safeguard customer securities and to keep cash in a reserve account calculated by a formula. It is separate from net capital: one protects the firm’s solvency, the other protects customer assets.","Keeping these two rules straight is a classic test of whether someone really understands broker-dealer accounting."],
+["reg","FOCUS reports","Broker-dealers file periodic financial and operational reports on Form X-17A-5 (the FOCUS report), plus annual audited reports under Rule 17a-5. Net capital is reported in these filings.","If you ever touch regulatory reporting, this is the form family you will see."],
+["ops","T+1 changed the clock","The US moved to T+1 standard settlement on May 28, 2024. Trades now settle one business day after trade date, which shortens the window to fund, allocate and fix breaks.","Faster settlement raises the cost of late confirmations and trade breaks. It is a big reason trade lifecycle teams exist."],
+["ops","The trade lifecycle","Execution, then allocation and confirmation, then clearing, then settlement, with reconciliation and exception management running throughout. Each handoff is a place data can break.","If you land near Lifecycle Trade Management, this is the map you will work from."],
+["ops","What a CCP actually does","A central counterparty steps between buyer and seller through novation, becoming the buyer to every seller and the seller to every buyer. That cuts bilateral counterparty risk but concentrates it in the CCP and requires margin.","Explains why clearing margin and fees show up in a firm’s cash and capital picture."],
+["auto","Prove the automation, not just build it","When you automate a manual check, keep three controls: input completeness, transformation logic, and output reconciliation. Run old and new in parallel for a period and document the differences before cutting over.","Your 88% time reduction is a strong headline. The follow-up question is always “how do you know it’s still right?”"],
+["auto","Find unmatched records in pandas","merge(a, b, how=\"outer\", indicator=True) adds a column telling you whether each row is in the left only, right only or both. Filtering on that column is a fast reconciliation break report.","The same idea as the unmatched outputs of an Alteryx Join tool, but scriptable and repeatable."],
+["auto","SQL window functions for roll-forwards","LAG() and LEAD() let you compare a row to the prior or next period without a self-join, and SUM() OVER (PARTITION BY ... ORDER BY ...) gives running balances.","Day-over-day variance checks and balance roll-forwards become a few lines instead of a spreadsheet."],
+["acct","The fair value hierarchy (ASC 820)","Level 1 uses quoted prices in active markets for identical assets, Level 2 uses other observable inputs, and Level 3 relies on unobservable inputs and judgment. The lower the level, the more scrutiny the valuation gets.","Central to fund accounting, valuation and anything that touches NAV."],
+["acct","Investment companies measure at fair value (ASC 946)","Entities in the scope of ASC 946 carry their investments at fair value through earnings instead of cost, and report net assets rather than a typical equity section. Fund NAV is built from that.","A good anchor if fund accounting or investment accounting becomes your placement."],
+["mkt","Why market makers care about capital","A market maker earns the bid-ask spread and carries inventory risk. Every position held overnight consumes capital through haircuts, so capital efficiency becomes a trading constraint, not just an accounting one.","Helps you talk to traders and risk in their language."],
+["car","Read the news with one question","In ten minutes, scan headlines and ask only: does this change a calculation, a control, or a process I own? If yes, read it. If no, skip it. This turns news from a chore into a filter.","This is the habit the whole site is built around. Small and daily beats big and rare."],
+["car","Turn work into a story with numbers","Frame automation as before, after and proof: what took how long, what it takes now, and what control evidence shows it still works. Interviewers and managers remember measured outcomes.","Useful for internal moves toward finance transformation or analytics."]
+];
+const QS=[
+["reg","What is the core purpose of the SEC net capital rule (15c3-1)?",["Make sure a broker-dealer has enough liquid assets to meet obligations to customers and creditors","Set the tax rate on trading profits","Require firms to hold only cash","Limit how many customers a firm can have"],"It is a liquidity and solvency test for the firm."],
+["reg","What is the standard haircut on most equity securities?",["15%","1%","50%","0%"],"15% is the standard deduction on most equities, with extra charges for concentration."],
+["reg","Which rule governs the customer reserve formula?",["Rule 15c3-3","Rule 15c3-1","Rule 17a-11","Regulation S-K"],"15c3-3 protects customer assets. 15c3-1 is the firm’s own capital test."],
+["reg","Under the alternative net capital method, the minimum is the greater of $250,000 or what?",["2% of aggregate debit items","10% of total assets","1% of revenue","Aggregate indebtedness divided by 15"],"The alternative method ties the minimum to customer debit items."],
+["reg","Which form is the FOCUS report?",["Form X-17A-5","Form 10-K","Form 8-K","Form ADV"],"X-17A-5 is the broker-dealer financial and operational report."],
+["reg","What is the point of early warning notices (Rule 17a-11)?",["Flag capital problems before the firm actually breaches its minimum","Announce earnings","Report trade errors to customers","Approve new products"],"They give regulators and the firm time to act."],
+["ops","Since May 2024, standard US securities settlement is:",["T+1","T+2","T+3","Same-day only"],"The move to T+1 compressed the time for allocations and fixing breaks."],
+["ops","Which sequence best matches the trade lifecycle?",["Execution, confirmation, clearing, settlement","Settlement, execution, clearing, confirmation","Clearing, execution, settlement, confirmation","Confirmation, settlement, execution, clearing"],"Reconciliation and exception handling run across all of them."],
+["ops","What does novation by a central counterparty mean?",["It becomes the buyer to every seller and the seller to every buyer","It prints the trade confirmation","It prices the security","It audits the broker"],"This reduces bilateral counterparty risk but concentrates it in the CCP."],
+["acct","Under ASC 820, what is a Level 3 input?",["An unobservable input that relies on judgment","A quoted price in an active market","A price from a similar asset","A broker’s email"],"Level 3 gets the most scrutiny because there is no market price to point to."],
+["acct","Which inputs are Level 1 under ASC 820?",["Quoted prices in active markets for identical assets","Model outputs","Appraisals","Management estimates"],"Level 1 is the most reliable evidence of fair value."],
+["auto","In pandas, what does indicator=True do in a merge?",["Adds a column showing whether each row matched on left, right or both","Sorts the data","Drops duplicates","Converts types"],"It is a quick way to build a reconciliation break list."],
+["auto","Why run a new automated process in parallel with the old one first?",["To compare outputs and explain differences before relying on it","To double the workload permanently","To avoid documentation","To skip testing"],"Parallel runs produce evidence that the new process matches or improves on the old."],
+["auto","Which control best catches rows silently dropped by a join?",["Reconcile input record counts to output plus unmatched records","Rename the workflow","Format the output nicely","Add a comment"],"Completeness checks should tie the number of rows in to the number out plus rejects."],
+["auto","What is a good use of SQL LAG()?",["Comparing a row to the prior period without a self-join","Deleting rows","Creating a table","Encrypting a column"],"It makes variance and roll-forward checks concise."],
+["mkt","Why do large overnight positions matter for a broker-dealer’s capital?",["Haircuts on positions reduce net capital","They increase non-allowable assets by definition","They are exempt from capital rules","They only affect taxes"],"Haircuts mean inventory consumes capital, which links trading and capital usage."]
+];
+const BADGES=[["First brief",s=>s.xp>0],["3-day streak",s=>s.best>=3],["7-day streak",s=>s.best>=7],["25 correct",s=>s.c>=25],["Perfect round",s=>s.perfect>0],["10 takeaways",s=>s.notes.length>=10]];
+const LV=["Intern","Analyst I","Analyst II","Senior Analyst","Associate","Manager track"];
+const $=s=>document.querySelector(s);
+const D0={xp:0,streak:0,best:0,last:"",read:{},heads:{},done:{},days:[],missed:[],c:0,t:0,perfect:0,notes:[]};
+let S;try{S=Object.assign({},D0,JSON.parse(localStorage.getItem("deskbrief2")||"{}"))}catch(e){S=Object.assign({},D0)}
+const save=()=>{try{localStorage.setItem("deskbrief2",JSON.stringify(S))}catch(e){}};
+const day=d=>d.toLocaleDateString("en-CA");
+const now=new Date(),T=day(now),yest=day(new Date(now-864e5));
+function touch(){if(S.last!==T){S.streak=S.last===yest?S.streak+1:1;S.last=T;S.days.push(T);S.days=S.days.slice(-30);S.best=Math.max(S.best,S.streak)}}
+const dn=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+const cardIds=[0,1].map(i=>(dn*2+i)%CARDS.length);
+const rd=()=>(S.read[T]||[]).length,hd=()=>(S.heads[T]||[]).length;
+let tab="brief",Q=null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>typeof u==="string"&&u.indexOf("https://")===0?u:"#";
+function head(){$("#date").textContent="Updated "+(DATA.updated_text||"")+" · "+now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+$("#lvl").textContent=LV[Math.min(LV.length-1,Math.floor(S.xp/120))]+" · "+S.xp+" XP";
+$("#stk").textContent=(S.last===T||S.last===yest?S.streak:0)+"-day streak";
+$("#tabs").innerHTML=[["brief","Today"],["news","News"],["quiz","Quiz"],["src","Sources"]].map(t=>`<button class="${tab===t[0]?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("")}
+const bar=(v,m)=>`<div class="bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div>`;
+function weekDays(){let h="";for(let i=6;i>=0;i--){const d=new Date(now-i*864e5);h+=`<span class="${S.days.includes(day(d))?"on":""}">${d.toLocaleDateString(undefined,{weekday:"short"}).slice(0,3)}</span>`}return h}
+function briefV(){
+const wk=[...Array(7)].filter((_,i)=>S.days.includes(day(new Date(now-i*864e5)))).length;
+const nd=S.notes.some(n=>n.d===T);
+let h="";
+if(DATA.day)h+=`<h2>Today in one sentence</h2><div class="card">${esc(DATA.day)}</div>`;
+h+=`<h2>Today’s goals</h2><div class="g">
+<div class="card"><b>Read 3 headlines (${Math.min(3,hd())}/3)</b>${bar(hd(),3)}</div>
+<div class="card"><b>Read 1 concept card (${Math.min(1,rd())}/1)</b>${bar(rd(),1)}</div>
+<div class="card"><b>Finish a quiz round (${Math.min(5,S.done[T]||0)}/5)</b>${bar(S.done[T]||0,5)}</div>
+<div class="card"><b>Write one takeaway (${nd?1:0}/1)</b>${bar(nd?1:0,1)}</div></div>
+<div class="card"><b>This week: show up 5 days (${wk}/5)</b>${bar(wk,5)}<div class="days">${weekDays()}</div><div class="note" style="margin-top:8px">Ten minutes a day is the whole target. A short streak beats a heroic cram.</div></div>
+<h2>Concept cards</h2>`;
+h+=cardIds.map(id=>{const c=CARDS[id],r=(S.read[T]||[]).includes(id);return `<div class="card"><div class="tag">${TR[c[0]]}</div><h3>${esc(c[1])}</h3><div>${esc(c[2])}</div><div class="why"><b>Why it matters for you:</b> ${esc(c[3])}</div><div style="margin-top:10px"><button class="${r?"":"p"}" data-r="${id}" ${r?"disabled":""}>${r?"Read ✓":"Mark as read (+10 XP)"}</button></div></div>`}).join("");
+h+=`<h2>One-sentence takeaway</h2><div class="card"><div class="note">How could something you read today change a calculation, control or process you will own?</div><input type="text" id="note" maxlength="240" placeholder="Write one sentence…"><div style="margin-top:8px"><button class="p" id="addn">Save takeaway (+15 XP)</button></div>`;
+h+=S.notes.slice(-3).reverse().map((n,i)=>`<div class="note" style="margin-top:8px" data-n="${i}"></div>`).join("")+`</div><h2>Badges</h2>`+BADGES.map(b=>`<span class="badge ${b[1](S)?"on":""}">${b[0]}</span>`).join("");
+$("#v").innerHTML=h;S.notes.slice(-3).reverse().forEach((n,i)=>{$(`[data-n="${i}"]`).textContent=n.d+": "+n.t})}
+function newsV(){let h=`<h2>Today’s headlines</h2><div class="note">Open what passes the test: does it change a calculation, a control or a process I own? One-sentence summaries are written by Claude from the headline text${DATA.ai?"":" (not available today)"}, so open the source before relying on details.</div>`;
+DATA.sections.forEach(sec=>{h+=`<h2>${esc(sec.name)}</h2><div class="note">${esc(sec.blurb)}</div>`;
+if(!sec.items.length)h+=`<div class="card note">No items loaded today.</div>`;
+sec.items.forEach(it=>{const r=(S.heads[T]||[]).includes(it.id);
+h+=`<div class="card item ${r?"r":""}"><a class="t" href="${esc(url(it.link))}" target="_blank" rel="noopener noreferrer" data-h="${esc(it.id)}"><b>${esc(it.title)}</b></a><div class="note">${esc([it.source,it.date].filter(Boolean).join(" · "))}</div>${it.summary?`<div class="why">${esc(it.summary)}</div>`:""}<button data-h="${esc(it.id)}" ${r?"disabled":""}>${r?"Read ✓":"Mark read (+5 XP)"}</button></div>`})});
+if(DATA.failures.length)h+=`<div class="note" style="margin-top:14px">Feeds that did not load today: ${esc(DATA.failures.join(", "))}.</div>`;
+$("#v").innerHTML=h}
+function markHead(id,again){const a=S.heads[T]=S.heads[T]||[];if(a.includes(id))return;a.push(id);touch();S.xp+=5;if(a.length===3)S.xp+=15;save();head();if(again)view();else{const el=document.querySelector(`a[data-h="${CSS.escape(id)}"]`);if(el)el.closest(".item").classList.add("r")}}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const stat=i=>({k:"s"+i,q:QS[i][1],o:QS[i][2],why:QS[i][3],tr:TR[QS[i][0]]});
+const gen=(d,i)=>({k:"d"+DATA.date+"-"+i,q:d.q,o:[d.options[d.answer]].concat(d.options.filter((_,j)=>j!==d.answer)),why:d.why,tr:"From today’s readings"});
+function setO(){Q.o=sh(Q.list[Q.i].o.map((t,k)=>({t,c:k===0})))}
+function startQ(kind){let list;
+if(kind==="d"){list=DATA.quiz.map(gen).concat(sh(S.missed.filter(m=>m.k.indexOf("d"+DATA.date)!==0)).slice(0,2))}
+else{const miss=sh(S.missed.filter(m=>m.k[0]==="s")).slice(0,2),mk=miss.map(m=>m.k);list=miss.concat(sh(QS.map((_,i)=>stat(i)).filter(q=>!mk.includes(q.k)))).slice(0,5)}
+Q={list,i:0,s:0,sel:null};setO()}
+function quizV(){let h="";
+if(!Q){h=`<h2>Quiz</h2><div class="card"><b>${S.t?Math.round(S.c/S.t*100)+"% correct":"No answers yet"}</b> <span class="note">(${S.c}/${S.t}) · ${S.missed.length} question${S.missed.length===1?"":"s"} to review</span><div class="note" style="margin:6px 0 10px">Anything you miss comes back in a later round until you get it right.</div>
+${DATA.quiz.length?`<button class="p" data-q="d">Today’s readings quiz (${DATA.quiz.length} questions)</button> `:`<div class="note" style="margin-bottom:8px">Today’s readings quiz is not available (the AI step did not run). The concept round still works.</div>`}<button data-q="s">Concept round (5 questions)</button></div>`}
+else if(Q.i>=Q.list.length){const n=Q.list.length;h=`<h2>Round complete</h2><div class="card"><h3>${Q.s}/${n} correct</h3><div class="note">${Q.s===n?"Perfect round. +20 bonus XP.":Q.s>=n-1?"Strong round. +10 bonus XP.":"Missed questions will return in a later round. That is how they stick."}</div><div style="margin-top:10px"><button class="p" data-q="back">Back to quiz menu</button></div></div>`}
+else{const q=Q.list[Q.i];h=`<h2>Question ${Q.i+1} of ${Q.list.length}</h2><div class="card"><div class="tag">${esc(q.tr)}</div><h3>${esc(q.q)}</h3>`+Q.o.map((o,k)=>`<button class="opt ${Q.sel===null?"":o.c?"ok":Q.sel===k?"no":""}" data-a="${k}">${esc(o.t)}</button>`).join("");
+if(Q.sel!==null)h+=`<div class="why">${Q.o[Q.sel].c?"Correct. ":"Not quite. "}${esc(q.why)}</div><div style="margin-top:10px"><button class="p" id="nx">${Q.i===Q.list.length-1?"Finish":"Next"}</button></div>`;h+=`</div>`}
+$("#v").innerHTML=h}
+function srcV(){const L=[["SEC newsroom","https://www.sec.gov/newsroom","Rule changes, enforcement, broker-dealer guidance"],["FINRA news releases","https://www.finra.org/media-center/newsreleases","Broker-dealer supervision and rule notices"],["DTCC news","https://www.dtcc.com/news","Clearing and settlement developments"],["FASB news","https://www.fasb.org/news-and-meetings","Accounting standards updates"],["Reuters markets","https://www.reuters.com/markets/","Fast, neutral daily market context"],["Bloomberg markets","https://www.bloomberg.com/markets","Market structure and trading firm coverage"]];
+$("#v").innerHTML=`<h2>Where to read next</h2><div class="note">Pick two and check them for five minutes.</div>`+L.map(l=>`<div class="card"><a href="${l[1]}" target="_blank" rel="noopener noreferrer"><b>${l[0]}</b></a><div class="note">${l[2]}</div></div>`).join("")}
+function view(){head();({brief:briefV,news:newsV,quiz:quizV,src:srcV})[tab]()}
+document.addEventListener("click",e=>{
+const a=e.target.closest("a[data-h]");if(a){markHead(a.dataset.h,false);return}
+const b=e.target.closest("button");if(!b)return;
+if(b.dataset.t){tab=b.dataset.t;view();return}
+if(b.dataset.h!==undefined){markHead(b.dataset.h,true)}
+else if(b.dataset.r!==undefined){const id=+b.dataset.r;S.read[T]=(S.read[T]||[]).concat(id);touch();S.xp+=10;save();view()}
+else if(b.id==="addn"){const v=$("#note").value.trim();if(!v)return;S.notes.push({d:T,t:v});touch();S.xp+=15;save();view()}
+else if(b.dataset.q){if(b.dataset.q==="back")Q=null;else startQ(b.dataset.q);view()}
+else if(b.dataset.a!==undefined&&Q.sel===null){const k=+b.dataset.a,ok=Q.o[k].c,q=Q.list[Q.i];Q.sel=k;S.t++;S.done[T]=(S.done[T]||0)+1;touch();
+if(ok){Q.s++;S.c++;S.xp+=10;S.missed=S.missed.filter(x=>x.k!==q.k)}else if(!S.missed.some(x=>x.k===q.k)){S.missed.push({k:q.k,q:q.q,o:q.o,why:q.why,tr:q.tr});S.missed=S.missed.slice(-30)}save();view()}
+else if(b.id==="nx"){Q.i++;Q.sel=null;if(Q.i>=Q.list.length){const n=Q.list.length;S.xp+=Q.s===n?20:Q.s>=n-1?10:0;if(Q.s===n)S.perfect++;save()}else setO();view()}});
+view();
+</script></body></html>
